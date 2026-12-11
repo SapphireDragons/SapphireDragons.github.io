@@ -1,285 +1,236 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>40K Ninth Edition Army Builder</title>
+<title>40K Ninth Edition Army Builder · Slanni Codex v5</title>
 <style>
 :root{color-scheme:dark;--bg:#111318;--panel:#1c2029;--line:#343b48;--gold:#c6a45b;--muted:#a0a6b3}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#eee;font:15px Arial,sans-serif}
-header{padding:25px;background:#191d25;border-bottom:2px solid var(--gold)}
-header h1{margin:0;color:var(--gold);letter-spacing:2px}
-header p{color:var(--muted)}
-main{max-width:1100px;margin:auto;padding:20px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eee;font:15px Arial,sans-serif}
+header{padding:25px;background:#191d25;border-bottom:2px solid var(--gold)}header h1{margin:0;color:var(--gold);letter-spacing:2px}header p{color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:20px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
 button{background:#303746;color:white;border:1px solid var(--line);padding:10px 14px;border-radius:5px;cursor:pointer}
-button:hover,.active{background:#765e30;border-color:var(--gold)}
+button:hover,.active{background:#765e30;border-color:var(--gold)}button:disabled{opacity:.4;cursor:not-allowed}
 input,select,textarea{width:100%;padding:10px;background:#111720;color:white;border:1px solid var(--line);border-radius:5px}
-label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+input[type=checkbox]{width:auto}label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
 .panel{background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:8px;margin-bottom:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
-.stat{background:var(--panel);padding:15px;border-radius:7px;border:1px solid var(--line)}
-.stat strong{display:block;font-size:25px;color:var(--gold);margin-top:7px}
-.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.item:last-child{border:0}
-.muted{color:var(--muted);font-size:12px}
-.gold{color:var(--gold)}
-.hidden{display:none!important}
-.danger{color:#ff8585}
-table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}
-td,th{border:1px solid var(--line);padding:9px;text-align:left}
-th{color:var(--gold);background:#252b36}
-h2{color:var(--gold);font-size:20px}
-h3{font-size:16px}
-.actions{display:flex;gap:5px;flex-wrap:wrap}
-@media(max-width:550px){main{padding:10px}.stats{gap:5px}.stat{padding:9px}.stat strong{font-size:19px}}
+.stat{background:var(--panel);padding:15px;border-radius:7px;border:1px solid var(--line)}.stat strong{display:block;font-size:25px;color:var(--gold);margin-top:7px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.muted{color:var(--muted);font-size:12px}.gold{color:var(--gold)}.hidden{display:none!important}.danger{color:#ff8585}
+.actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.actions button{padding:7px 10px}
+.flag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:4px;padding:2px 6px;font-size:10px;margin-left:6px}
+.inline-check{display:flex;align-items:center;gap:8px;padding:8px 0;color:#eee}.inline-check label{margin:0;font-size:13px;color:#eee}
+@media(max-width:550px){main{padding:10px}.stats{gap:5px}.stat{padding:9px}.stat strong{font-size:19px}.item{align-items:flex-start;flex-direction:column}}
+#printHeader{display:none}
+@media print{
+ :root{color-scheme:light}body{background:#fff!important;color:#111!important;font:11pt Arial,sans-serif}
+ header,nav,main>.stats,main>section:not(#army),#army>.panel:nth-of-type(2),#army>.panel:nth-of-type(1),#search,.actions button{display:none!important}
+ main{max-width:none;margin:0;padding:0}#army{display:block!important}.panel{background:#fff!important;color:#111!important;border:0!important;padding:0!important;margin:0!important}
+ #printHeader{display:block!important;margin-bottom:18px;border-bottom:2px solid #222;padding-bottom:10px}
+ #printHeader h1{font-size:20pt;margin:0 0 5px}.print-meta{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0}
+ #roster{display:block!important}#roster .item{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;border-bottom:1px solid #bbb!important;padding:9px 0!important;break-inside:avoid}
+ #roster .muted{color:#333!important;font-size:9pt}#roster .actions{display:none!important}.flag{color:#111!important;border-color:#555!important}
+ #roster:empty:after{content:'No units added.'}
+}
 </style>
 </head>
 <body>
-<header>
-<h1>⚔ 40K ARMY COMMAND</h1>
-<p>Warhammer 40,000 · Ninth Edition · Custom Codex Edition</p>
-</header>
+<header><h1>⚔ 40K ARMY COMMAND</h1><p>Warhammer 40,000 · Ninth Edition · Slanni Codex v5</p></header>
 <main>
 <div class="stats">
-<div class="stat">ARMY POINTS<strong id="points">0</strong></div>
-<div class="stat">UNIT ENTRIES<strong id="count">0</strong></div>
-<div class="stat">POINTS REMAINING<strong id="remaining">2000</strong></div>
+ <div class="stat">ARMY POINTS<strong id="points">0</strong></div>
+ <div class="stat">UNIT ENTRIES<strong id="count">0</strong></div>
+ <div class="stat">POINTS REMAINING<strong id="remaining">2000</strong></div>
 </div>
-
 <nav>
-<button class="active" data-page="army">Army Roster</button>
-<button data-page="codex">Codex Library</button>
-<button data-page="editor">Datasheet Editor</button>
-<button data-page="save">Import / Export</button>
+ <button class="active" data-page="army">Army Roster</button><button data-page="codex">Codex Library</button>
+ <button data-page="editor">Datasheet Editor</button><button data-page="save">Import / Export</button>
 </nav>
-
 <section id="army">
-<div class="panel">
-<h2>Army Configuration</h2>
-<div class="grid">
-<div><label>Army Name</label><input id="armyName" value="My Army"></div>
-<div><label>Faction</label><input id="faction" placeholder="Your faction"></div>
-<div><label>Detachment</label><input id="detachment" placeholder="Battalion"></div>
-<div><label>Point Limit</label><select id="limit"><option>500</option><option>1000</option><option selected>2000</option><option>3000</option></select></div>
-</div>
-</div>
-<div class="panel">
-<h2>Available Units</h2>
-<input id="search" placeholder="Search datasheets..." style="margin-bottom:12px">
-<div id="available"></div>
-</div>
-<div class="panel">
-<h2>Your Army</h2>
-<div id="roster">No units added.</div>
-</div>
+ <div class="panel"><h2>Army Configuration</h2><div class="grid">
+  <div><label>Army Name</label><input id="armyName" value="My Army"></div>
+  <div><label>Faction</label><input id="faction" placeholder="Your faction"></div>
+  <div><label>Detachment</label><input id="detachment" placeholder="Battalion"></div>
+  <div><label>Point Limit</label><select id="limit"><option>500</option><option>1000</option><option selected>2000</option><option>3000</option></select></div>
+ </div></div>
+ <div class="panel"><h2>Available Units</h2><input id="search" placeholder="Search datasheets..." style="margin-bottom:12px"><div id="available"></div></div>
+ <div class="panel"><div id="printHeader"><h1 id="printArmyTitle">Army List</h1><div class="print-meta"><span id="printFaction"></span><span id="printDetachment"></span><span id="printLimit"></span></div><div id="printTotals"></div></div><div class="actions" style="margin-bottom:12px"><button onclick="printArmy()">Print Army / Save as PDF</button></div><h2>Your Army</h2><div id="roster">No units added.</div></div>
 </section>
-
-<section id="codex" class="hidden">
-<div class="panel">
-<h2>Codex Library</h2>
-<div class="grid">
-<input id="codexName" placeholder="New codex name">
-<button onclick="addCodex()">Create Codex</button>
+<section id="codex" class="hidden"><div class="panel"><h2>Codex Library</h2>
+ <div class="grid"><input id="codexName" placeholder="New codex name"><button onclick="addCodex()">Create Codex</button></div>
+ <div class="panel" style="margin-top:14px"><h3>Permanent Codex Folder</h3><p class="muted">Choose a folder on your computer. The builder creates <b>40K Army Command/Codexes</b>, <b>Armies</b>, and <b>Projects</b> inside it. Codexes and armies are saved as separate JSON files. Your browser may ask you to grant folder access again after reopening the page.</p><div class="actions"><button onclick="connectFolder()">Choose / Connect Folder</button><button onclick="loadCodexFolder()">Load Codex Files</button><button onclick="saveAllCodexFiles()">Save All Codexes</button><button onclick="saveProjectToFolder()">Save Project</button></div><p id="folderStatus" class="muted">No folder connected.</p></div><div id="codexList"></div>
+</div></section>
+<section id="editor" class="hidden"><div class="panel"><h2>Custom Datasheet Editor</h2><div class="grid">
+ <div><label>Unit Name</label><input id="name"></div><div><label>Codex</label><select id="unitCodex"></select></div>
+ <div><label>Faction</label><input id="unitFaction"></div><div><label>Role</label><select id="role">
+ <option>HQ</option><option>Troops</option><option>Elites</option><option>Fast Attack</option><option>Heavy Support</option><option>Dedicated Transport</option><option>Flyer</option><option>Lord of War</option></select></div>
+ <div><label>Points Cost</label><input id="cost" type="number" min="0" value="20"></div>
+ <div><label>Points are charged</label><select id="costMode"><option value="perUnit">Per unit / squad</option><option value="perModel">Per model</option></select></div>
+ <div><label>Minimum models in each unit</label><input id="min" type="number" min="1" value="1"></div>
+ <div><label>Maximum models in each unit</label><input id="max" type="number" min="1" value="1"></div>
 </div>
-<div id="codexList"></div>
+<div class="grid" style="margin-top:8px">
+ <div class="inline-check"><input id="legendary" type="checkbox"><label for="legendary">Mark as LEGENDARY (one unit maximum)</label></div>
+ <div class="inline-check"><input id="unique" type="checkbox"><label for="unique">Unique / one-per-army restriction</label></div>
 </div>
-</section>
-
-<section id="editor" class="hidden">
-<div class="panel">
-<h2>Custom Datasheet Editor</h2>
-<div class="grid">
-<div><label>Unit Name</label><input id="name"></div>
-<div><label>Codex</label><select id="unitCodex"></select></div>
-<div><label>Faction</label><input id="unitFaction"></div>
-<div><label>Role</label><select id="role">
-<option>HQ</option><option>Troops</option><option>Elites</option>
-<option>Fast Attack</option><option>Heavy Support</option>
-<option>Dedicated Transport</option><option>Flyer</option><option>Lord of War</option>
-</select></div>
-<div><label>Points Per Model</label><input id="cost" type="number" value="20"></div>
-<div><label>Minimum Models</label><input id="min" type="number" value="1"></div>
-<div><label>Maximum Models</label><input id="max" type="number" value="5"></div>
+<h3>Characteristics</h3><div class="grid">
+ <div><label>Movement</label><input id="M" placeholder='6"'></div><div><label>Weapon Skill</label><input id="WS" placeholder="3+"></div>
+ <div><label>Ballistic Skill</label><input id="BS" placeholder="3+"></div><div><label>Strength</label><input id="S" placeholder="4"></div>
+ <div><label>Toughness</label><input id="T" placeholder="4"></div><div><label>Wounds</label><input id="W" placeholder="2"></div>
+ <div><label>Attacks</label><input id="A" placeholder="2"></div><div><label>Leadership</label><input id="Ld" placeholder="7"></div>
+ <div><label>Save</label><input id="Sv" placeholder="3+"></div>
 </div>
-<h3>Characteristics</h3>
-<div class="grid">
-<div><label>Movement</label><input id="M" placeholder='6"'></div>
-<div><label>Weapon Skill</label><input id="WS" placeholder="3+"></div>
-<div><label>Ballistic Skill</label><input id="BS" placeholder="3+"></div>
-<div><label>Strength</label><input id="S" placeholder="4"></div>
-<div><label>Toughness</label><input id="T" placeholder="4"></div>
-<div><label>Wounds</label><input id="W" placeholder="2"></div>
-<div><label>Attacks</label><input id="A" placeholder="2"></div>
-<div><label>Leadership</label><input id="Ld" placeholder="7"></div>
-<div><label>Save</label><input id="Sv" placeholder="3+"></div>
-</div>
-<h3>Weapons</h3>
-<textarea id="weapons" rows="3" placeholder="Weapon | Range | Type | S | AP | Damage"></textarea>
-<h3>Abilities</h3>
-<textarea id="abilities" rows="4" placeholder="Special rules and abilities"></textarea>
-<h3>Keywords</h3>
-<textarea id="keywords" rows="2" placeholder="Infantry, Core, Character..."></textarea>
-<br><br>
-<button onclick="saveUnit()">Save Datasheet</button>
-<button onclick="resetEditor()">Clear Form</button>
-<div id="editorMessage" class="muted"></div>
-</div>
-<div class="panel">
-<h2>Created Datasheets</h2>
-<div id="sheets"></div>
-</div>
-</section>
-
-<section id="save" class="hidden">
-<div class="panel">
-<h2>Project Management</h2>
-<p class="muted">Download your army and codexes to share with your friend.</p>
-<button onclick="exportAll()">Export Complete Project JSON</button>
-<button onclick="exportArmy()">Export Army TXT</button>
-<br><br>
-<label>Import Project JSON</label>
-<input type="file" id="file" accept=".json,application/json">
-<p id="importMessage" class="muted"></p>
-</div>
-<div class="panel">
-<h2>About</h2>
-<p>This is an independent custom army builder for Warhammer 40,000 ninth edition. Datasheets and points are user-created. Official rules validation is not currently implemented.</p>
-</div>
-</section>
+<h3>Model composition (optional JSON)</h3><textarea id="composition" rows="3" placeholder='{"fixed":[{"name":"Alpha","count":1}],"variable":[{"name":"Troops","min":4,"max":14,"pointsPerModel":30}]}'></textarea>
+<h3>Weapons</h3><textarea id="weapons" rows="3" placeholder="Weapon | Range | Type | S | AP | Damage"></textarea>
+<h3>Abilities</h3><textarea id="abilities" rows="4" placeholder="Special rules and abilities"></textarea>
+<h3>Keywords</h3><textarea id="keywords" rows="2" placeholder="Infantry, Core, Character..."></textarea><br><br>
+<button onclick="saveUnit()">Save Datasheet</button> <button onclick="resetEditor()">Clear Form</button><div id="editorMessage" class="muted"></div>
+</div><div class="panel"><h2>Created Datasheets</h2><div id="sheets"></div></div></section>
+<section id="save" class="hidden"><div class="panel"><h2>Project Management</h2>
+ <p class="muted">Download your army and codexes to share with your friend.</p>
+ <button onclick="exportAll()">Export Complete Project JSON</button> <button onclick="exportArmy()">Export Army TXT</button> <button onclick="printArmy()">Print Army / Save as PDF</button><br><br>
+ <label>Import Project JSON</label><input type="file" id="file" accept=".json,application/json"><p id="importMessage" class="muted"></p>
+</div><div class="panel"><h2>Points and roster rules</h2>
+ <p>Points are read from the datasheet: when model entries show a points cost in parentheses, that cost is charged per model. Otherwise the printed squad points are a flat unit cost. Squad sizes and fixed model counts follow the datasheet No column.</p>
+ <p>Datasheets marked LEGENDARY or Unique are limited to one unit in the army. Other datasheets can be added multiple times.</p>
+ <p class="muted">This is an independent custom army builder. It does not validate official game rules.</p>
+</div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let codexes=[{id:"default",name:"Custom Codex"}];
-let sheets=[];
-let roster=[];
-let editId=null;
-
-function persist(){
- try{
- localStorage.setItem("40k_project",JSON.stringify({codexes,sheets,roster,army:{name:$("armyName").value,faction:$("faction").value,detachment:$("detachment").value,limit:$("limit").value}}));
+let codexes=[{id:"default",name:"Custom Codex"}],sheets=[],roster=[],editId=null,rootFolder=null,folderTree=null;
+function armyData(){return {name:$("armyName").value,faction:$("faction").value,detachment:$("detachment").value,limit:$("limit").value};}
+function persist(){try{localStorage.setItem("40k_project_v4",JSON.stringify({codexes,sheets,roster,army:armyData()}));}catch(e){}}
+function restore(){
+ try{const d=JSON.parse(localStorage.getItem("40k_project_v4"));if(!d)return;
+  codexes=d.codexes||codexes;sheets=(d.sheets||[]).map(normalizeSheet);roster=(d.roster||[]).map(normalizeRoster);
+  $("armyName").value=d.army?.name||"My Army";$("faction").value=d.army?.faction||"";$("detachment").value=d.army?.detachment||"";$("limit").value=d.army?.limit||"2000";
  }catch(e){}
 }
-function restore(){
- try{
- const d=JSON.parse(localStorage.getItem("40k_project"));
- if(!d)return;
- codexes=d.codexes||codexes;
- sheets=d.sheets||[];
- roster=d.roster||[];
- $("armyName").value=d.army?.name||"My Army";
- $("faction").value=d.army?.faction||"";
- $("detachment").value=d.army?.detachment||"";
- $("limit").value=d.army?.limit||"2000";
- }catch(e){}
+function normalizeSheet(s){
+ const c=s.modelComposition||null;
+ const inferredMin=c?.totalModelsMin??s.min??1, inferredMax=c?.totalModelsMax??s.max??inferredMin;
+ return {...s,points:Number(s.points)||0,pointsMode:s.pointsMode||"perUnit",min:Math.max(1,Number(inferredMin)||1),max:Math.max(1,Number(inferredMax)||1),legendary:!!s.legendary,unique:!!s.unique,stats:s.stats||{},modelComposition:c};
+}
+function normalizeRoster(r){
+ const legacyQty=Number(r.qty)||1;
+ const sheet=sheets.find(x=>x.id===r.sheet);const lo=sheet?.min||1,hi=sheet?.max||lo;return {sheet:r.sheet,unitCount:Math.max(1,Number(r.unitCount)||1),models:Math.max(lo,Math.min(hi,Number(r.models)||legacyQty))};
 }
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function isRestricted(s){return !!(s.legendary||s.unique);}
+function costFor(s,r){
+ if(s.pointsMode!=="perModel")return s.points*r.unitCount;
+ const c=s.modelComposition;
+ if(c){
+  const fixed=(c.fixed||[]).reduce((n,m)=>n+(Number(m.count)||0)*(Number(m.pointsPerModel??s.points)||0),0);
+  const variable=c.variable||[];
+  if(variable.length===1){const v=variable[0], fixedCount=(c.fixed||[]).reduce((n,m)=>n+(Number(m.count)||0),0), count=Math.max(0,r.models-fixedCount);return (fixed+count*(Number(v.pointsPerModel??s.points)||0))*r.unitCount;}
+  if(variable.length===0)return fixed*r.unitCount;
+ }
+ return s.points*r.models*r.unitCount;
+}
+function compositionLabel(s){const c=s.modelComposition;if(!c)return "";return [...(c.fixed||[]).map(m=>`${m.count} ${m.name}`),...(c.variable||[]).map(m=>`${m.min}–${m.max} ${m.name}`)].join(" + ");}
 function render(){
- let total=roster.reduce((n,r)=>n+r.qty*r.points,0);
+ let total=roster.reduce((n,r)=>{const s=sheets.find(x=>x.id===r.sheet);return n+(s?costFor(s,r):0);},0);
  $("points").textContent=total;
- $("count").textContent=roster.length;
+ $("printArmyTitle").textContent=$("armyName").value||"Army List";$("printFaction").textContent=$("faction").value?"Faction: "+$("faction").value:"";$("printDetachment").textContent=$("detachment").value?"Detachment: "+$("detachment").value:"";$("printLimit").textContent="Points limit: "+$("limit").value;$("printTotals").textContent="Total: "+total+" / "+$("limit").value+" points";
+ $("count").textContent=roster.reduce((n,r)=>n+r.unitCount,0);
  $("remaining").textContent=+$("limit").value-total;
- $("available").innerHTML=sheets.filter(s=>(s.name+" "+s.faction+" "+s.keywords).toLowerCase().includes($("search").value.toLowerCase())).map(s=>`
- <div class="item"><div><b>${safe(s.name)}</b><div class="muted">${safe(s.faction)} · ${safe(s.role)} · ${s.points} pts/model</div></div><button onclick="addUnit('${s.id}')">Add</button></div>`).join("")||'<p class="muted">No datasheets found.</p>';
- $("roster").innerHTML=roster.map((r,i)=>{let s=sheets.find(x=>x.id===r.sheet);return s?`
- <div class="item"><div><b>${safe(s.name)}</b><div class="muted">${r.points*r.qty} points total</div></div>
- <div class="actions"><button onclick="changeQty(${i},-1)">−</button><b>${r.qty}</b><button onclick="changeQty(${i},1)">+</button><button onclick="removeUnit(${i})">×</button></div></div>`:""}).join("")||"No units added.";
+ const term=$("search").value.toLowerCase();
+ $("available").innerHTML=sheets.filter(s=>(s.name+" "+s.faction+" "+s.keywords).toLowerCase().includes(term)).map(s=>{
+  const current=roster.find(r=>r.sheet===s.id),blocked=isRestricted(s)&&current;
+  return `<div class="item"><div><b>${safe(s.name)}</b>${s.legendary?'<span class="flag">LEGENDARY</span>':''}<div class="muted">${safe(s.faction)} · ${safe(s.role)} · ${s.points} pts ${s.pointsMode==="perModel"?"per model":"per unit"}${s.modelComposition?" · "+safe(compositionLabel(s)):""}${s.unique?" · Unique":""}</div></div><button onclick="addUnit('${s.id}')" ${blocked?"disabled":""}>${blocked?"Limit reached":"Add unit"}</button></div>`;
+ }).join("")||'<p class="muted">No datasheets found.</p>';
+ $("roster").innerHTML=roster.map((r,i)=>{const s=sheets.find(x=>x.id===r.sheet);if(!s)return "";
+  return `<div class="item"><div style="min-width:180px"><b>${safe(s.name)}</b>${s.legendary?'<span class="flag">LEGENDARY</span>':''}<div class="muted">${r.unitCount} unit(s) · ${r.models} model(s) per unit · ${costFor(s,r)} pts total</div><div class="muted">${s.points} pts ${s.pointsMode==="perModel"?"per model":"per unit"}${s.rosterNotes?" · "+safe(s.rosterNotes):""}</div></div>
+  <div class="actions"><span class="muted">Units</span><button onclick="changeUnits(${i},-1)">−</button><b>${r.unitCount}</b><button onclick="changeUnits(${i},1)" ${isRestricted(s)?"disabled":""}>+</button>
+  <span class="muted">Models / unit</span><button onclick="changeModels(${i},-1)" ${r.models<=s.min?"disabled":""}>−</button><b>${r.models}</b><button onclick="changeModels(${i},1)" ${r.models>=s.max?"disabled":""}>+</button><button onclick="removeUnit(${i})">Remove</button></div></div>`;
+ }).join("")||"No units added.";
  $("codexList").innerHTML=codexes.map(c=>`<div class="item"><b>${safe(c.name)}</b><span class="muted">${sheets.filter(s=>s.codex===c.id).length} datasheets</span></div>`).join("");
- $("unitCodex").innerHTML=codexes.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join("");
- $("sheets").innerHTML=sheets.map(s=>`<div class="item"><div><b>${safe(s.name)}</b><div class="muted">${safe(s.role)} · ${s.points} pts/model</div></div><div class="actions"><button onclick="editUnit('${s.id}')">Edit</button><button onclick="deleteSheet('${s.id}')">Delete</button></div></div>`).join("")||"No custom datasheets.";
+ $("unitCodex").innerHTML=codexes.map(c=>`<option value="${safe(c.id)}">${safe(c.name)}</option>`).join("");
+ $("sheets").innerHTML=sheets.map(s=>`<div class="item"><div><b>${safe(s.name)}</b>${s.legendary?'<span class="flag">LEGENDARY</span>':''}<div class="muted">${safe(s.role)} · ${s.points} pts ${s.pointsMode==="perModel"?"per model":"per unit"} · ${s.unique?"Unique":"repeatable"}</div></div><div class="actions"><button onclick="editUnit('${s.id}')">Edit</button><button onclick="deleteSheet('${s.id}')">Delete</button></div></div>`).join("")||"No custom datasheets.";
  persist();
 }
-function addCodex(){
- let name=$("codexName").value.trim();
- if(!name)return;
- codexes.push({id:"c"+Date.now(),name});
- $("codexName").value="";
- render();
-}
+function addCodex(){let name=$("codexName").value.trim();if(!name)return;codexes.push({id:"c"+Date.now(),name});$("codexName").value="";render();}
 function saveUnit(){
- let name=$("name").value.trim();
- if(!name)return $("editorMessage").textContent="Enter a unit name.";
- let min=Math.max(1,+$("min").value||1);
- let max=Math.max(min,+$("max").value||min);
- let s={id:editId||"s"+Date.now(),name,codex:$("unitCodex").value,faction:$("unitFaction").value,role:$("role").value,points:Math.max(0,+$("cost").value||0),min,max,stats:{},weapons:$("weapons").value,abilities:$("abilities").value,keywords:$("keywords").value};
+ let name=$("name").value.trim();if(!name)return $("editorMessage").textContent="Enter a unit name.";
+ let min=Math.max(1,+$("min").value||1),max=Math.max(min,+$("max").value||min);
+ let composition=null;try{composition=$("composition").value.trim()?JSON.parse($("composition").value):null;}catch(e){return $("editorMessage").textContent="Model composition must be valid JSON.";}
+ let s={id:editId||"s"+Date.now(),name,codex:$("unitCodex").value,faction:$("unitFaction").value,role:$("role").value,
+ points:Math.max(0,+$("cost").value||0),modelComposition:composition,pointsMode:$("costMode").value,min,max,legendary:$("legendary").checked,unique:$("unique").checked,stats:{},
+ weapons:$("weapons").value,abilities:$("abilities").value,keywords:$("keywords").value};
  ["M","WS","BS","S","T","W","A","Ld","Sv"].forEach(k=>s.stats[k]=$(k).value);
- let i=sheets.findIndex(x=>x.id===s.id);
- if(i>=0)sheets[i]=s;else sheets.push(s);
+ let i=sheets.findIndex(x=>x.id===s.id);if(i>=0)sheets[i]=s;else sheets.push(s);
  resetEditor();$("editorMessage").textContent="Datasheet saved.";render();
 }
-function resetEditor(){
- editId=null;
- ["name","unitFaction","weapons","abilities","keywords","M","WS","BS","S","T","W","A","Ld","Sv"].forEach(k=>$(k).value="");
- $("cost").value=20;$("min").value=1;$("max").value=5;
-}
-function editUnit(id){
- let s=sheets.find(x=>x.id===id);if(!s)return;
- editId=id;
- $("name").value=s.name;$("unitCodex").value=s.codex;$("unitFaction").value=s.faction;
- $("role").value=s.role;$("cost").value=s.points;$("min").value=s.min;$("max").value=s.max;
+function resetEditor(){editId=null;["name","unitFaction","weapons","abilities","keywords","composition","M","WS","BS","S","T","W","A","Ld","Sv"].forEach(k=>$(k).value="");
+ $("cost").value=20;$("costMode").value="perUnit";$("min").value=1;$("max").value=1;$("legendary").checked=false;$("unique").checked=false;}
+function editUnit(id){let s=sheets.find(x=>x.id===id);if(!s)return;editId=id;
+ $("name").value=s.name;$("unitCodex").value=s.codex;$("unitFaction").value=s.faction;$("role").value=s.role;$("cost").value=s.points;$("costMode").value=s.pointsMode||"perUnit";
+ $("min").value=s.min;$("max").value=s.max;$("legendary").checked=!!s.legendary;$("unique").checked=!!s.unique;
  ["M","WS","BS","S","T","W","A","Ld","Sv"].forEach(k=>$(k).value=s.stats[k]||"");
- $("weapons").value=s.weapons;$("abilities").value=s.abilities;$("keywords").value=s.keywords;
- showPage("editor");
-}
-function deleteSheet(id){
- if(!confirm("Delete this datasheet?"))return;
- sheets=sheets.filter(s=>s.id!==id);
- roster=roster.filter(r=>r.sheet!==id);
- render();
-}
-function addUnit(id){
- let s=sheets.find(x=>x.id===id);if(!s)return;
- let r=roster.find(x=>x.sheet===id);
- if(r)r.qty=Math.min(s.max,r.qty+1);
- else roster.push({sheet:id,qty:s.min,points:s.points});
- render();
-}
-function changeQty(i,n){
- let r=roster[i],s=sheets.find(x=>x.id===r.sheet);
- if(!s)return;
- r.qty+=n;
- if(r.qty<s.min)roster.splice(i,1);
- if(r.qty>s.max)r.qty=s.max;
- render();
-}
+ $("composition").value=s.modelComposition?JSON.stringify(s.modelComposition,null,2):"";$("weapons").value=s.weapons||"";$("abilities").value=s.abilities||"";$("keywords").value=s.keywords||"";showPage("editor");}
+function deleteSheet(id){if(!confirm("Delete this datasheet and its roster entries?"))return;sheets=sheets.filter(s=>s.id!==id);roster=roster.filter(r=>r.sheet!==id);render();}
+function addUnit(id){let s=sheets.find(x=>x.id===id);if(!s)return;let r=roster.find(x=>x.sheet===id);
+ if(isRestricted(s)&&r)return alert("This datasheet is marked LEGENDARY or Unique and is limited to one unit.");
+ if(r)r.unitCount+=1;else roster.push({sheet:id,unitCount:1,models:s.min||1});render();}
+function changeUnits(i,n){let r=roster[i],s=sheets.find(x=>x.id===r.sheet);if(!s)return;
+ if(n>0&&isRestricted(s))return;if(n>0)r.unitCount+=n;else r.unitCount+=n;if(r.unitCount<1)roster.splice(i,1);render();}
+function changeModels(i,n){let r=roster[i],s=sheets.find(x=>x.id===r.sheet);if(!s)return;r.models=Math.max(s.min||1,Math.min(s.max||s.min||1,r.models+n));render();}
 function removeUnit(i){roster.splice(i,1);render();}
-function showPage(id){
- document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==id));
- document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
-}
+function showPage(id){document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-$("search").oninput=render;
-["armyName","faction","detachment","limit"].forEach(k=>$(k).addEventListener("input",render));
-function download(name,data,type){
- let a=document.createElement("a"),url=URL.createObjectURL(new Blob([data],{type}));
- a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+$("search").oninput=render;["armyName","faction","detachment","limit"].forEach(k=>$(k).addEventListener("input",render));
+function download(name,data,type){let a=document.createElement("a"),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+
+function printArmy(){render();window.print();}
+function fileSlug(name){return String(name||"codex").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"codex";}
+async function connectFolder(){
+ if(!window.showDirectoryPicker){$("folderStatus").textContent="Folder access is not supported in this browser. Use the JSON export/import controls instead.";return;}
+ try{rootFolder=await window.showDirectoryPicker({mode:"readwrite"});
+  const app=await rootFolder.getDirectoryHandle("40K Army Command",{create:true});
+  const codexDir=await app.getDirectoryHandle("Codexes",{create:true}),armyDir=await app.getDirectoryHandle("Armies",{create:true}),projectDir=await app.getDirectoryHandle("Projects",{create:true});
+  folderTree={app,codexDir,armyDir,projectDir};$("folderStatus").textContent="Connected: "+rootFolder.name+" / 40K Army Command (Codexes, Armies, Projects).";
+ }catch(e){if(e.name!=="AbortError")$("folderStatus").textContent="Could not connect folder: "+e.message;}
 }
-function exportAll(){
- download("40k-project.json",JSON.stringify({codexes,sheets,roster,army:{name:$("armyName").value,faction:$("faction").value,detachment:$("detachment").value,limit:$("limit").value}},null,2),"application/json");
+async function writeFolderFile(dir,name,data){const h=await dir.getFileHandle(name,{create:true});const w=await h.createWritable();await w.write(data);await w.close();}
+async function saveAllCodexFiles(){
+ if(!folderTree)return alert("Connect a folder first.");
+ try{for(const c of codexes){const data={format:"40k-codex",version:1,codex:c,sheets:sheets.filter(s=>s.codex===c.id)};await writeFolderFile(folderTree.codexDir,fileSlug(c.name)+".json",JSON.stringify(data,null,2));}
+  $("folderStatus").textContent="Saved "+codexes.length+" codex file(s) to Codexes.";
+ }catch(e){$("folderStatus").textContent="Codex save failed: "+e.message;}
 }
-function exportArmy(){
- let out=`${$("armyName").value}\n${$("faction").value}\n${$("detachment").value}\n\n`;
- roster.forEach(r=>{let s=sheets.find(x=>x.id===r.sheet);if(s)out+=`${r.qty} x ${s.name}: ${r.qty*r.points} points\n`});
- out+=`\nTOTAL: ${$("points").textContent} / ${$("limit").value}`;
- download("army-list.txt",out,"text/plain");
+async function loadCodexFolder(){
+ if(!folderTree)return alert("Connect a folder first.");
+ try{let loaded=0;for await(const [name,handle] of folderTree.codexDir.entries()){
+  if(handle.kind!=="file"||!name.toLowerCase().endsWith(".json"))continue;
+  const d=JSON.parse(await (await handle.getFile()).text());if(d.format!=="40k-codex"||!d.codex||!Array.isArray(d.sheets))continue;
+  const old=codexes.findIndex(c=>c.id===d.codex.id);if(old>=0)codexes[old]=d.codex;else codexes.push(d.codex);
+  sheets=sheets.filter(s=>s.codex!==d.codex.id).concat(d.sheets.map(normalizeSheet));loaded++;
+ }
+ render();$("folderStatus").textContent="Loaded "+loaded+" codex file(s) from Codexes.";
+ }catch(e){$("folderStatus").textContent="Codex load failed: "+e.message;}
 }
-$("file").onchange=async e=>{
- try{
- let d=JSON.parse(await e.target.files[0].text());
+async function saveProjectToFolder(){
+ if(!folderTree)return alert("Connect a folder first.");
+ try{const safeName=fileSlug($("armyName").value||"army");await writeFolderFile(folderTree.projectDir,safeName+"-project.json",JSON.stringify({codexes,sheets,roster,army:armyData()},null,2));
+  const lines=["ARMY: "+($("armyName").value||"Army"),"FACTION: "+$("faction").value,"DETACHMENT: "+$("detachment").value,"POINTS: "+$("points").textContent+" / "+$("limit").value,"",...roster.map(r=>{const s=sheets.find(x=>x.id===r.sheet);return s?`${r.unitCount} x ${s.name} (${r.models} models/unit) — ${costFor(s,r)} pts`:"";})];
+  await writeFolderFile(folderTree.armyDir,safeName+".txt",lines.join("\n"));$("folderStatus").textContent="Saved project JSON and printable army TXT in Projects and Armies.";
+ }catch(e){$("folderStatus").textContent="Project save failed: "+e.message;}
+}
+
+function exportAll(){download("40k-project.json",JSON.stringify({codexes,sheets,roster,army:armyData()},null,2),"application/json");}
+function exportArmy(){let out=`${$("armyName").value}\n${$("faction").value}\n${$("detachment").value}\n\n`;
+ roster.forEach(r=>{let s=sheets.find(x=>x.id===r.sheet);if(s)out+=`${r.unitCount} unit(s) x ${r.models} models: ${s.name} — ${costFor(s,r)} points\n`;});
+ out+=`\nTOTAL: ${$("points").textContent} / ${$("limit").value}`;download("army-list.txt",out,"text/plain");}
+$("file").onchange=async e=>{try{if(!e.target.files[0])return;let d=JSON.parse(await e.target.files[0].text());
  if(!Array.isArray(d.sheets)||!Array.isArray(d.codexes)||!Array.isArray(d.roster))throw Error("Invalid project file");
- codexes=d.codexes;sheets=d.sheets;roster=d.roster;
- $("armyName").value=d.army?.name||"My Army";
- $("faction").value=d.army?.faction||"";
- $("detachment").value=d.army?.detachment||"";
- $("limit").value=d.army?.limit||"2000";
- $("importMessage").textContent="Project imported successfully.";
- render();
- }catch(err){$("importMessage").textContent="Import failed: "+err.message}
- e.target.value="";
-};
+ codexes=d.codexes;sheets=d.sheets.map(normalizeSheet);roster=d.roster.map(normalizeRoster);
+ $("armyName").value=d.army?.name||"My Army";$("faction").value=d.army?.faction||"";$("detachment").value=d.army?.detachment||"";$("limit").value=d.army?.limit||"2000";
+ $("importMessage").textContent="Project imported successfully.";render();
+ }catch(err){$("importMessage").textContent="Import failed: "+err.message;}e.target.value="";};
 restore();render();
 </script>
 </body>

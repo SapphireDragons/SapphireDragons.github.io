@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>40K Ninth Edition Army Builder</title>
+<style>
+:root{color-scheme:dark;--bg:#111318;--panel:#1c2029;--line:#343b48;--gold:#c6a45b;--muted:#a0a6b3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#eee;font:15px Arial,sans-serif}
+header{padding:25px;background:#191d25;border-bottom:2px solid var(--gold)}
+header h1{margin:0;color:var(--gold);letter-spacing:2px}
+header p{color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:20px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+button{background:#303746;color:white;border:1px solid var(--line);padding:10px 14px;border-radius:5px;cursor:pointer}
+button:hover,.active{background:#765e30;border-color:var(--gold)}
+input,select,textarea{width:100%;padding:10px;background:#111720;color:white;border:1px solid var(--line);border-radius:5px}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.panel{background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:8px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--panel);padding:15px;border-radius:7px;border:1px solid var(--line)}
+.stat strong{display:block;font-size:25px;color:var(--gold);margin-top:7px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.muted{color:var(--muted);font-size:12px}
+.gold{color:var(--gold)}
+.hidden{display:none!important}
+.danger{color:#ff8585}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}
+td,th{border:1px solid var(--line);padding:9px;text-align:left}
+th{color:var(--gold);background:#252b36}
+h2{color:var(--gold);font-size:20px}
+h3{font-size:16px}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+@media(max-width:550px){main{padding:10px}.stats{gap:5px}.stat{padding:9px}.stat strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+<h1>⚔ 40K ARMY COMMAND</h1>
+<p>Warhammer 40,000 · Ninth Edition · Custom Codex Edition</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat">ARMY POINTS<strong id="points">0</strong></div>
+<div class="stat">UNIT ENTRIES<strong id="count">0</strong></div>
+<div class="stat">POINTS REMAINING<strong id="remaining">2000</strong></div>
+</div>
+
+<nav>
+<button class="active" data-page="army">Army Roster</button>
+<button data-page="codex">Codex Library</button>
+<button data-page="editor">Datasheet Editor</button>
+<button data-page="save">Import / Export</button>
+</nav>
+
+<section id="army">
+<div class="panel">
+<h2>Army Configuration</h2>
+<div class="grid">
+<div><label>Army Name</label><input id="armyName" value="My Army"></div>
+<div><label>Faction</label><input id="faction" placeholder="Your faction"></div>
+<div><label>Detachment</label><input id="detachment" placeholder="Battalion"></div>
+<div><label>Point Limit</label><select id="limit"><option>500</option><option>1000</option><option selected>2000</option><option>3000</option></select></div>
+</div>
+</div>
+<div class="panel">
+<h2>Available Units</h2>
+<input id="search" placeholder="Search datasheets..." style="margin-bottom:12px">
+<div id="available"></div>
+</div>
+<div class="panel">
+<h2>Your Army</h2>
+<div id="roster">No units added.</div>
+</div>
+</section>
+
+<section id="codex" class="hidden">
+<div class="panel">
+<h2>Codex Library</h2>
+<div class="grid">
+<input id="codexName" placeholder="New codex name">
+<button onclick="addCodex()">Create Codex</button>
+</div>
+<div id="codexList"></div>
+</div>
+</section>
+
+<section id="editor" class="hidden">
+<div class="panel">
+<h2>Custom Datasheet Editor</h2>
+<div class="grid">
+<div><label>Unit Name</label><input id="name"></div>
+<div><label>Codex</label><select id="unitCodex"></select></div>
+<div><label>Faction</label><input id="unitFaction"></div>
+<div><label>Role</label><select id="role">
+<option>HQ</option><option>Troops</option><option>Elites</option>
+<option>Fast Attack</option><option>Heavy Support</option>
+<option>Dedicated Transport</option><option>Flyer</option><option>Lord of War</option>
+</select></div>
+<div><label>Points Per Model</label><input id="cost" type="number" value="20"></div>
+<div><label>Minimum Models</label><input id="min" type="number" value="1"></div>
+<div><label>Maximum Models</label><input id="max" type="number" value="5"></div>
+</div>
+<h3>Characteristics</h3>
+<div class="grid">
+<div><label>Movement</label><input id="M" placeholder='6"'></div>
+<div><label>Weapon Skill</label><input id="WS" placeholder="3+"></div>
+<div><label>Ballistic Skill</label><input id="BS" placeholder="3+"></div>
+<div><label>Strength</label><input id="S" placeholder="4"></div>
+<div><label>Toughness</label><input id="T" placeholder="4"></div>
+<div><label>Wounds</label><input id="W" placeholder="2"></div>
+<div><label>Attacks</label><input id="A" placeholder="2"></div>
+<div><label>Leadership</label><input id="Ld" placeholder="7"></div>
+<div><label>Save</label><input id="Sv" placeholder="3+"></div>
+</div>
+<h3>Weapons</h3>
+<textarea id="weapons" rows="3" placeholder="Weapon | Range | Type | S | AP | Damage"></textarea>
+<h3>Abilities</h3>
+<textarea id="abilities" rows="4" placeholder="Special rules and abilities"></textarea>
+<h3>Keywords</h3>
+<textarea id="keywords" rows="2" placeholder="Infantry, Core, Character..."></textarea>
+<br><br>
+<button onclick="saveUnit()">Save Datasheet</button>
+<button onclick="resetEditor()">Clear Form</button>
+<div id="editorMessage" class="muted"></div>
+</div>
+<div class="panel">
+<h2>Created Datasheets</h2>
+<div id="sheets"></div>
+</div>
+</section>
+
+<section id="save" class="hidden">
+<div class="panel">
+<h2>Project Management</h2>
+<p class="muted">Download your army and codexes to share with your friend.</p>
+<button onclick="exportAll()">Export Complete Project JSON</button>
+<button onclick="exportArmy()">Export Army TXT</button>
+<br><br>
+<label>Import Project JSON</label>
+<input type="file" id="file" accept=".json,application/json">
+<p id="importMessage" class="muted"></p>
+</div>
+<div class="panel">
+<h2>About</h2>
+<p>This is an independent custom army builder for Warhammer 40,000 ninth edition. Datasheets and points are user-created. Official rules validation is not currently implemented.</p>
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let codexes=[{id:"default",name:"Custom Codex"}];
+let sheets=[];
+let roster=[];
+let editId=null;
+
+function persist(){
+ try{
+ localStorage.setItem("40k_project",JSON.stringify({codexes,sheets,roster,army:{name:$("armyName").value,faction:$("faction").value,detachment:$("detachment").value,limit:$("limit").value}}));
+ }catch(e){}
+}
+function restore(){
+ try{
+ const d=JSON.parse(localStorage.getItem("40k_project"));
+ if(!d)return;
+ codexes=d.codexes||codexes;
+ sheets=d.sheets||[];
+ roster=d.roster||[];
+ $("armyName").value=d.army?.name||"My Army";
+ $("faction").value=d.army?.faction||"";
+ $("detachment").value=d.army?.detachment||"";
+ $("limit").value=d.army?.limit||"2000";
+ }catch(e){}
+}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ let total=roster.reduce((n,r)=>n+r.qty*r.points,0);
+ $("points").textContent=total;
+ $("count").textContent=roster.length;
+ $("remaining").textContent=+$("limit").value-total;
+ $("available").innerHTML=sheets.filter(s=>(s.name+" "+s.faction+" "+s.keywords).toLowerCase().includes($("search").value.toLowerCase())).map(s=>`
+ <div class="item"><div><b>${safe(s.name)}</b><div class="muted">${safe(s.faction)} · ${safe(s.role)} · ${s.points} pts/model</div></div><button onclick="addUnit('${s.id}')">Add</button></div>`).join("")||'<p class="muted">No datasheets found.</p>';
+ $("roster").innerHTML=roster.map((r,i)=>{let s=sheets.find(x=>x.id===r.sheet);return s?`
+ <div class="item"><div><b>${safe(s.name)}</b><div class="muted">${r.points*r.qty} points total</div></div>
+ <div class="actions"><button onclick="changeQty(${i},-1)">−</button><b>${r.qty}</b><button onclick="changeQty(${i},1)">+</button><button onclick="removeUnit(${i})">×</button></div></div>`:""}).join("")||"No units added.";
+ $("codexList").innerHTML=codexes.map(c=>`<div class="item"><b>${safe(c.name)}</b><span class="muted">${sheets.filter(s=>s.codex===c.id).length} datasheets</span></div>`).join("");
+ $("unitCodex").innerHTML=codexes.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join("");
+ $("sheets").innerHTML=sheets.map(s=>`<div class="item"><div><b>${safe(s.name)}</b><div class="muted">${safe(s.role)} · ${s.points} pts/model</div></div><div class="actions"><button onclick="editUnit('${s.id}')">Edit</button><button onclick="deleteSheet('${s.id}')">Delete</button></div></div>`).join("")||"No custom datasheets.";
+ persist();
+}
+function addCodex(){
+ let name=$("codexName").value.trim();
+ if(!name)return;
+ codexes.push({id:"c"+Date.now(),name});
+ $("codexName").value="";
+ render();
+}
+function saveUnit(){
+ let name=$("name").value.trim();
+ if(!name)return $("editorMessage").textContent="Enter a unit name.";
+ let min=Math.max(1,+$("min").value||1);
+ let max=Math.max(min,+$("max").value||min);
+ let s={id:editId||"s"+Date.now(),name,codex:$("unitCodex").value,faction:$("unitFaction").value,role:$("role").value,points:Math.max(0,+$("cost").value||0),min,max,stats:{},weapons:$("weapons").value,abilities:$("abilities").value,keywords:$("keywords").value};
+ ["M","WS","BS","S","T","W","A","Ld","Sv"].forEach(k=>s.stats[k]=$(k).value);
+ let i=sheets.findIndex(x=>x.id===s.id);
+ if(i>=0)sheets[i]=s;else sheets.push(s);
+ resetEditor();$("editorMessage").textContent="Datasheet saved.";render();
+}
+function resetEditor(){
+ editId=null;
+ ["name","unitFaction","weapons","abilities","keywords","M","WS","BS","S","T","W","A","Ld","Sv"].forEach(k=>$(k).value="");
+ $("cost").value=20;$("min").value=1;$("max").value=5;
+}
+function editUnit(id){
+ let s=sheets.find(x=>x.id===id);if(!s)return;
+ editId=id;
+ $("name").value=s.name;$("unitCodex").value=s.codex;$("unitFaction").value=s.faction;
+ $("role").value=s.role;$("cost").value=s.points;$("min").value=s.min;$("max").value=s.max;
+ ["M","WS","BS","S","T","W","A","Ld","Sv"].forEach(k=>$(k).value=s.stats[k]||"");
+ $("weapons").value=s.weapons;$("abilities").value=s.abilities;$("keywords").value=s.keywords;
+ showPage("editor");
+}
+function deleteSheet(id){
+ if(!confirm("Delete this datasheet?"))return;
+ sheets=sheets.filter(s=>s.id!==id);
+ roster=roster.filter(r=>r.sheet!==id);
+ render();
+}
+function addUnit(id){
+ let s=sheets.find(x=>x.id===id);if(!s)return;
+ let r=roster.find(x=>x.sheet===id);
+ if(r)r.qty=Math.min(s.max,r.qty+1);
+ else roster.push({sheet:id,qty:s.min,points:s.points});
+ render();
+}
+function changeQty(i,n){
+ let r=roster[i],s=sheets.find(x=>x.id===r.sheet);
+ if(!s)return;
+ r.qty+=n;
+ if(r.qty<s.min)roster.splice(i,1);
+ if(r.qty>s.max)r.qty=s.max;
+ render();
+}
+function removeUnit(i){roster.splice(i,1);render();}
+function showPage(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==id));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+$("search").oninput=render;
+["armyName","faction","detachment","limit"].forEach(k=>$(k).addEventListener("input",render));
+function download(name,data,type){
+ let a=document.createElement("a"),url=URL.createObjectURL(new Blob([data],{type}));
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function exportAll(){
+ download("40k-project.json",JSON.stringify({codexes,sheets,roster,army:{name:$("armyName").value,faction:$("faction").value,detachment:$("detachment").value,limit:$("limit").value}},null,2),"application/json");
+}
+function exportArmy(){
+ let out=`${$("armyName").value}\n${$("faction").value}\n${$("detachment").value}\n\n`;
+ roster.forEach(r=>{let s=sheets.find(x=>x.id===r.sheet);if(s)out+=`${r.qty} x ${s.name}: ${r.qty*r.points} points\n`});
+ out+=`\nTOTAL: ${$("points").textContent} / ${$("limit").value}`;
+ download("army-list.txt",out,"text/plain");
+}
+$("file").onchange=async e=>{
+ try{
+ let d=JSON.parse(await e.target.files[0].text());
+ if(!Array.isArray(d.sheets)||!Array.isArray(d.codexes)||!Array.isArray(d.roster))throw Error("Invalid project file");
+ codexes=d.codexes;sheets=d.sheets;roster=d.roster;
+ $("armyName").value=d.army?.name||"My Army";
+ $("faction").value=d.army?.faction||"";
+ $("detachment").value=d.army?.detachment||"";
+ $("limit").value=d.army?.limit||"2000";
+ $("importMessage").textContent="Project imported successfully.";
+ render();
+ }catch(err){$("importMessage").textContent="Import failed: "+err.message}
+ e.target.value="";
+};
+restore();render();
+</script>
+</body>
+</html>
